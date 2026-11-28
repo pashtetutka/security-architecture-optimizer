@@ -1,0 +1,114 @@
+{
+  "s01_branch_retail": {
+    "budget_mrub": 4,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false,
+    "retention_days": 30
+  },
+  "s02_saas_platform": {
+    "budget_mrub": 8,
+    "kii": "no",
+    "gossopka_required": false,
+    "on_premise_required": false,
+    "retention_days": 90
+  },
+  "s03_industrial_plant": {
+    "budget_mrub": 7,
+    "kii": "yes",
+    "gossopka_required": true,
+    "on_premise_required": true,
+    "retention_days": 90
+  },
+  "s04_healthcare": {
+    "budget_mrub": 6,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": true,
+    "retention_days": 90
+  },
+  "s05_municipal_services": {
+    "budget_mrub": 5,
+    "kii": "unknown",
+    "gossopka_required": true,
+    "on_premise_required": true,
+    "retention_days": 180
+  },
+  "s06_engineering": {
+    "budget_mrub": null,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false,
+    "retention_days": null
+  },
+  "example_office": {
+    "budget_mrub": 2,
+    "retention_days": 30,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false
+  },
+  "example_branches": {
+    "budget_mrub": 7,
+    "retention_days": 90,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false
+  },
+  "example_logistics": {
+    "budget_mrub": 18,
+    "retention_days": 180,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false
+  },
+  "example_plant": {
+    "budget_mrub": 6,
+    "retention_days": 90,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": true
+  },
+  "example_clinic": {
+    "budget_mrub": 4,
+    "retention_days": 90,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": true
+  },
+  "example_finance": {
+    "budget_mrub": 9,
+    "retention_days": 365,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": true
+  },
+  "example_stores": {
+    "budget_mrub": 5,
+    "retention_days": 60,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false
+  },
+  "example_linux": {
+    "budget_mrub": 3,
+    "retention_days": 45,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false
+  },
+  "example_hybrid": {
+    "budget_mrub": 8,
+    "retention_days": 60,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false
+  },
+  "example_mixed": {
+    "budget_mrub": 3,
+    "retention_days": 45,
+    "kii": "unknown",
+    "gossopka_required": false,
+    "on_premise_required": false
+  }
+}

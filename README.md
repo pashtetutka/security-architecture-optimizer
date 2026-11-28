@@ -2,8 +2,8 @@
 
 Инструмент собирает публичную документацию SIEM и формирует единый каталог
 поддерживаемых источников событий, способов сбора, системных требований и
-доказательств. Каталог используется для предварительной проверки опросников
-организаций.
+доказательств. По опроснику организации инструмент сопоставляет источники и
+строит предварительный рейтинг SIEM с объяснением и оценкой чувствительности.
 
 ## Запуск на Windows
 
@@ -13,8 +13,10 @@
 py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -c constraints.txt -e ".[ui]"
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/run_etl.ps1 -Python .\.venv\Scripts\python.exe
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502
 ```
+
+Интерфейс доступен по адресу [localhost:8502](http://localhost:8502).
 
 ETL скачивает документы по [реестру](data/etl/vendors.json) при каждом запуске.
 Он создаёт новый каталог `results/runs/` с манифестом, исходными файлами,
@@ -33,4 +35,5 @@ ETL скачивает документы по [реестру](data/etl/vendors
 - [Архитектура](docs/architecture.md)
 - [Происхождение данных](docs/source_collection.md)
 - [Анализ опросников](docs/decision_support.md)
+- [Архитектура выбора SIEM](docs/siem_selection_architecture.md)
 - [План развития](docs/roadmap.md)

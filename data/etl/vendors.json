@@ -38,6 +38,13 @@
       "historical_excel_id": "p03",
       "sources": [
         {
+          "id": "expertise_metrics",
+          "url": "https://vds.rvision.ru/news/ekspertiza-r-vision-siem-prevysila-1000-pravil-korrelyacii",
+          "mode": "generic",
+          "source_type": "vendor_documentation",
+          "enabled": true
+        },
+        {
           "id": "source_catalog",
           "url": "https://docs.rvision.ru/sources/ru/latest/ContentGuide/supported-sources.html",
           "mode": "rvision",
@@ -562,6 +569,14 @@
       "historical_excel_id": "p09",
       "sources": [
         {
+          "id": "userid",
+          "url": "https://docs.usergate.com/nastrojka-userid-agenta_1464.html",
+          "mode": "generic",
+          "product_version_hint": "7.1.x",
+          "source_type": "vendor_documentation",
+          "enabled": true
+        },
+        {
           "id": "architecture",
           "url": "https://docs.usergate.com/arhitektura-siem_1900.html",
           "mode": "generic",
@@ -584,6 +599,15 @@
       "name": "Ankey SIEM NG",
       "historical_excel_id": "p10",
       "sources": [
+        {
+          "id": "connector_catalog",
+          "url": "https://www.gaz-is.ru/component/jdownloads/send/40-ankey-siem-ng/467-aktualnie-versii",
+          "mode": "pdf",
+          "product_version_hint": "5.2.6",
+          "source_type": "vendor_documentation",
+          "redistribution": "permission_required_do_not_publish_snapshot",
+          "enabled": true
+        },
         {
           "id": "release_sources",
           "url": "https://www.infogaz-is.ru/files/pressa/Обзор_новых_возможностей_Ankey_SIEM_NG_5.2.8.pdf",

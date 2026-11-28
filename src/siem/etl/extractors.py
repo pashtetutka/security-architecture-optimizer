@@ -111,7 +111,7 @@ def extract_html(html, mode):
    elif family in has_variants:
     field='source_family';value=family;specificity='taxonomy_only'
    else:
-    field='source_integration';value=family;specificity='standalone_name'
+    field='source_integration';value=r['standalone_product'];specificity='standalone_name'
    facts.append(make_claim(field,value,r['raw_fragment'],'vendor_catalog',
                  source_family=family,source_variant=variant,source_specificity=specificity,
                  collection_method=None,normalizer_id=None,source_version=None,

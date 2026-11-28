@@ -1,0 +1,219 @@
+{
+  "schema_version": "siem-decision-scenario/1.0",
+  "scenario_id": "example_hybrid",
+  "name": "Платформа видеосвязи",
+  "synthetic": true,
+  "assumptions": [
+    "Облачная обработка и локальный контур идентификации",
+    "Учебная оценка. Количество задано для сценария, EPS требует измерения.",
+    "Офисные Mac и серверная Linux-среда ведут разные журналы. Для облачных сервисов учитываются экземпляры сервиса или кластера, для почты — один tenant.",
+    "В строке Linux учтены только узлы обработки медиапотоков. Приложения, оркестраторы и базы данных указаны отдельными источниками."
+  ],
+  "organization_size": {
+    "class": "medium",
+    "employees": 180,
+    "sites": 2
+  },
+  "deployment": {
+    "sites": 2,
+    "high_availability": true
+  },
+  "capacity": {},
+  "source_defaults": {
+    "requirement": "required",
+    "eps_status": "unknown",
+    "eps_basis": "Измерения отсутствуют."
+  },
+  "selection_constraints": {},
+  "event_sources": [
+    {
+      "raw_name": "Kubernetes",
+      "manufacturer_model": "Kubernetes",
+      "kind": "orchestrator",
+      "source_type": "Оркестратор контейнеров",
+      "asset_class": "server",
+      "quantity": 3,
+      "version": "1.29"
+    },
+    {
+      "raw_name": "Linux",
+      "manufacturer_model": "Linux",
+      "kind": "server",
+      "source_type": "Серверная ОС",
+      "asset_class": "server",
+      "quantity": 34,
+      "version": null
+    },
+    {
+      "raw_name": "Microsoft Entra ID",
+      "manufacturer_model": "Microsoft Entra ID",
+      "kind": "directory",
+      "source_type": "Служба каталогов",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Microsoft 365",
+      "manufacturer_model": "Microsoft 365",
+      "kind": "mail",
+      "source_type": "Почта",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "macOS",
+      "manufacturer_model": "macOS",
+      "kind": "workstation",
+      "source_type": "Рабочая станция",
+      "asset_class": "host",
+      "quantity": 87,
+      "version": null
+    },
+    {
+      "raw_name": "Nginx",
+      "manufacturer_model": "Nginx",
+      "kind": "web",
+      "source_type": "Веб-сервер",
+      "asset_class": "server",
+      "quantity": 12,
+      "version": null
+    },
+    {
+      "raw_name": "UserGate NGFW",
+      "manufacturer_model": "UserGate NGFW",
+      "kind": "firewall",
+      "source_type": "Межсетевой экран",
+      "asset_class": "network",
+      "quantity": 2,
+      "version": null
+    },
+    {
+      "raw_name": "Eltex MES",
+      "manufacturer_model": "Eltex MES",
+      "kind": "switch",
+      "source_type": "Коммутатор",
+      "asset_class": "network",
+      "quantity": 4,
+      "version": null
+    },
+    {
+      "raw_name": "UniFi Network Application",
+      "manufacturer_model": "UniFi Network Application",
+      "kind": "wifi_controller",
+      "source_type": "Контроллер Wi-Fi",
+      "asset_class": "network",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "OpenVPN",
+      "manufacturer_model": "OpenVPN",
+      "kind": "vpn",
+      "source_type": "VPN",
+      "asset_class": "network",
+      "quantity": 2,
+      "version": null
+    },
+    {
+      "raw_name": "GitLab",
+      "manufacturer_model": "GitLab",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Jenkins",
+      "manufacturer_model": "Jenkins",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "HashiCorp Vault",
+      "manufacturer_model": "HashiCorp Vault",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "PostgreSQL",
+      "manufacturer_model": "PostgreSQL",
+      "kind": "database",
+      "source_type": "База данных",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": "16"
+    },
+    {
+      "raw_name": "Redis",
+      "manufacturer_model": "Redis",
+      "kind": "database",
+      "source_type": "База данных",
+      "asset_class": "server",
+      "quantity": 3,
+      "version": "7.2"
+    },
+    {
+      "raw_name": "MinIO",
+      "manufacturer_model": "MinIO",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Кибер Бэкап",
+      "manufacturer_model": "Кибер Бэкап",
+      "kind": "backup",
+      "source_type": "Резервное копирование",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Grafana",
+      "manufacturer_model": "Grafana",
+      "kind": "monitoring",
+      "source_type": "Мониторинг",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Keycloak",
+      "manufacturer_model": "Keycloak",
+      "kind": "directory",
+      "source_type": "Служба каталогов / контроллер домена",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null
+    },
+    {
+      "raw_name": "HAProxy",
+      "manufacturer_model": "HAProxy",
+      "kind": "load_balancer",
+      "source_type": "Балансировщик",
+      "asset_class": "network",
+      "quantity": 2,
+      "version": null
+    },
+    {
+      "raw_name": "FreeRADIUS",
+      "manufacturer_model": "FreeRADIUS",
+      "kind": "directory",
+      "source_type": "Служба каталогов / контроллер домена",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": null
+    }
+  ]
+}

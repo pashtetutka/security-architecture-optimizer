@@ -1,0 +1,228 @@
+{
+  "schema_version": "siem-decision-scenario/1.0",
+  "scenario_id": "example_plant",
+  "name": "Участок промышленной автоматики",
+  "synthetic": true,
+  "assumptions": [
+    "Производственная сеть изолирована от офисного сегмента",
+    "Учебная оценка. Количество задано для сценария, EPS требует измерения.",
+    "Офисный домен отделён от АСУ ТП. Два брокера принимают телеметрию цехов; в SIEM передаются их журналы подключения."
+  ],
+  "organization_size": {
+    "class": "medium",
+    "employees": 180,
+    "sites": 2
+  },
+  "deployment": {
+    "sites": 2,
+    "high_availability": true
+  },
+  "capacity": {},
+  "source_defaults": {
+    "requirement": "required",
+    "eps_status": "unknown",
+    "eps_basis": "Измерения отсутствуют."
+  },
+  "selection_constraints": {},
+  "event_sources": [
+    {
+      "raw_name": "Континент-4",
+      "manufacturer_model": "Континент-4",
+      "kind": "firewall",
+      "source_type": "Межсетевой экран",
+      "asset_class": "network",
+      "quantity": 2,
+      "version": "4"
+    },
+    {
+      "raw_name": "Kaspersky Industrial CyberSecurity",
+      "manufacturer_model": "Kaspersky Industrial CyberSecurity",
+      "kind": "intrusion_detection",
+      "source_type": "Мониторинг сегмента",
+      "asset_class": "industrial",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "SIMATIC WinCC",
+      "manufacturer_model": "SIMATIC WinCC",
+      "kind": "scada",
+      "source_type": "Узел АСУ ТП",
+      "asset_class": "industrial",
+      "quantity": 6,
+      "version": null
+    },
+    {
+      "raw_name": "Windows event logs",
+      "manufacturer_model": "Windows event logs",
+      "kind": "workstation",
+      "source_type": "Рабочая станция",
+      "asset_class": "host",
+      "quantity": 60,
+      "version": "10",
+      "asset_group_id": "office-pcs",
+      "log_stream": "workstation"
+    },
+    {
+      "raw_name": "Dallas Lock",
+      "manufacturer_model": "Dallas Lock",
+      "kind": "host_security",
+      "source_type": "Защита хоста",
+      "asset_class": "host",
+      "quantity": 20,
+      "version": null,
+      "asset_group_id": "office-pcs",
+      "log_stream": "host_security"
+    },
+    {
+      "raw_name": "Postgres Pro Enterprise",
+      "manufacturer_model": "Postgres Pro Enterprise",
+      "kind": "database",
+      "source_type": "СУБД",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null
+    },
+    {
+      "raw_name": "Eltex MES",
+      "manufacturer_model": "Eltex MES",
+      "kind": "switch",
+      "source_type": "Коммутатор",
+      "asset_class": "network",
+      "quantity": 8,
+      "version": null
+    },
+    {
+      "raw_name": "Active Directory Domain Services (AD DS)",
+      "manufacturer_model": "Active Directory Domain Services (AD DS)",
+      "kind": "directory",
+      "source_type": "Служба каталогов / контроллер домена",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null,
+      "asset_group_id": "domain-controllers",
+      "log_stream": "directory"
+    },
+    {
+      "raw_name": "Microsoft DNS Server",
+      "manufacturer_model": "Microsoft DNS Server",
+      "kind": "dns",
+      "source_type": "DNS-сервер",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null,
+      "asset_group_id": "domain-controllers",
+      "log_stream": "dns"
+    },
+    {
+      "raw_name": "Microsoft DHCP Server",
+      "manufacturer_model": "Microsoft DHCP Server",
+      "kind": "dhcp",
+      "source_type": "DHCP-сервер",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null,
+      "asset_group_id": "domain-controllers",
+      "log_stream": "dhcp"
+    },
+    {
+      "raw_name": "QNAP NAS",
+      "manufacturer_model": "QNAP NAS",
+      "kind": "file_server",
+      "source_type": "Файловый сервер / NAS",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Кибер Бэкап",
+      "manufacturer_model": "Кибер Бэкап",
+      "kind": "backup",
+      "source_type": "Резервное копирование",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "VMware ESXi",
+      "manufacturer_model": "VMware ESXi",
+      "kind": "hypervisor",
+      "source_type": "Гипервизор",
+      "asset_class": "server",
+      "quantity": 3,
+      "version": "7.0"
+    },
+    {
+      "raw_name": "Microsoft Exchange",
+      "manufacturer_model": "Microsoft Exchange",
+      "kind": "mail",
+      "source_type": "Почтовый сервер",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": "2016"
+    },
+    {
+      "raw_name": "Kaspersky Secure Mail Gateway",
+      "manufacturer_model": "Kaspersky Secure Mail Gateway",
+      "kind": "mail_security",
+      "source_type": "Почтовая защита",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Kaspersky Security Center",
+      "manufacturer_model": "Kaspersky Security Center",
+      "kind": "endpoint_security",
+      "source_type": "Антивирус / EDR",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": "14.2"
+    },
+    {
+      "raw_name": "1С:Бухгалтерия",
+      "manufacturer_model": "1С:Бухгалтерия",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "1С:Документооборот",
+      "manufacturer_model": "1С:Документооборот",
+      "kind": "document_workflow",
+      "source_type": "Документооборот",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "RusGuard",
+      "manufacturer_model": "RusGuard",
+      "kind": "physical_security",
+      "source_type": "Контроль доступа (СКУД)",
+      "asset_class": "service",
+      "quantity": 2,
+      "version": null
+    },
+    {
+      "raw_name": "Zabbix",
+      "manufacturer_model": "Zabbix",
+      "kind": "monitoring",
+      "source_type": "Мониторинг",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Eclipse Mosquitto",
+      "manufacturer_model": "Eclipse Mosquitto",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 2,
+      "version": null
+    }
+  ]
+}

@@ -118,7 +118,12 @@
       "kind": "dlp",
       "asset_group_id": "staffcop",
       "log_stream": "dlp",
-      "product_family": "Staffcop"
+      "product_family": "Staffcop",
+      "products": [
+        {"name": "StaffCop Enterprise", "version": "5.7.3-3"},
+        {"name": "StaffCop", "version": "5.7.3-3"}
+      ],
+      "products_match": "any"
     },
     {
       "source_type": "EDR/XDR",

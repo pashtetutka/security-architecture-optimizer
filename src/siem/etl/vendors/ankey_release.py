@@ -8,6 +8,17 @@ from pypdf import PdfReader
 from ..common import clean, document_evidence, nullable
 
 
+# Labels in the product column can describe the event subset of a package.
+_CONNECTOR_PRODUCTS = {
+    ('1C', '1C Enterprise'): ('1С:Предприятие',),
+    ('АТОМ БЕЗОПАСНОСТЬ', 'StaffCop. Incidents'): ('StaffCop',),
+    ('АТОМ БЕЗОПАСНОСТЬ', 'StaffCop. Internal'): ('StaffCop',),
+    ('Лаборатория Касперского', 'Secure Mail Gateway & Security For Linux Mail Server'): (
+        'Kaspersky Secure Mail Gateway', 'Kaspersky Security for Linux Mail Server',
+    ),
+}
+
+
 def _cell(fragments, left, right):
     lines = {}
     for x, y, text in fragments:
@@ -82,3 +93,58 @@ def parse_ankey_release_pdf(data: bytes, meta: dict) -> list[dict]:
                           header_x=197.2, column_bounds=((185, 290), (290, 385), (385, 490),
                                                        (490, 625), (625, 790)))
     return new + updated
+
+
+def parse_ankey_connector_catalog(data: bytes, meta: dict) -> list[dict]:
+    """Read additional connector packages. Package versions are not source versions."""
+    reader = PdfReader(BytesIO(data))
+    if meta.get('siem_id') != 'p10' or 'v.5.2.6' not in reader.pages[0].extract_text():
+        raise ValueError('unsupported_ankey_connector_catalog')
+    result = []
+    expected_row = 1
+    for page_index, page in enumerate(reader.pages[3:11], 4):
+        layout = page.extract_text(extraction_mode='layout')
+        if 'Таблица 2.2' not in layout and page_index == 4:
+            raise ValueError('ankey_connector_table_not_found')
+        if 'Контрольная сумма файла .md5' not in layout:
+            raise ValueError('unsupported_ankey_connector_layout')
+        lines = layout.splitlines()
+        starts = [i for i, line in enumerate(lines)
+                  if re.match(r'^\s*\d+\s{2,}', line) and re.search(r'[0-9a-f]{32}$', line)]
+        if not starts:
+            raise ValueError('empty_ankey_connector_page')
+        columns = list(re.finditer(r'\S+(?: \S+)*', lines[starts[0]]))
+        if len(columns) != 5:
+            raise ValueError('unsupported_ankey_connector_columns')
+        vendor_x, name_x, package_x, checksum_x = (part.start() for part in columns[1:])
+        for start, end in zip(starts, [*starts[1:], len(lines)]):
+            row = lines[start:end]
+            number = int(row[0][:vendor_x])
+            if number != expected_row:
+                raise ValueError('incomplete_ankey_connector_table')
+            expected_row += 1
+            vendor = clean(' '.join(line[vendor_x:name_x] for line in row))
+            name = clean(' '.join(line[name_x:package_x] for line in row))
+            package = ''.join(line[package_x:checksum_x].strip() for line in row)
+            if not vendor or not name or not re.fullmatch(r'[\w.\-]+\.kb', package):
+                raise ValueError(f'ambiguous_ankey_connector_row:{number}')
+            evidence = document_evidence(meta, f'{number} | {vendor} | {name} | {package}',
+                                         'ankey_connector_catalog', 'Таблица 2.2')
+            evidence['page'] = page_index
+            evidence['row'] = number
+            products = _CONNECTOR_PRODUCTS.get((vendor, name), (name,))
+            record = {
+                'siem_id': 'p10', 'siem_name': meta['siem_name'], 'siem_version_hint': '5.2.6',
+                'source_vendor': vendor,
+                'source_version': None, 'support_scope': 'supported',
+                'integration_evidence': 'published_additional_connector',
+                'support_limitations': ['Additional connector package; not supplied by default'],
+                'evidence': [evidence],
+            }
+            if name.startswith('StaffCop. '):
+                record['support_scope'] = 'partial'
+                record['support_limitations'] = [*record['support_limitations'], name]
+            result.extend({**record, 'source_name': product} for product in products)
+    if expected_row != 174:
+        raise ValueError('incomplete_ankey_connector_table')
+    return result

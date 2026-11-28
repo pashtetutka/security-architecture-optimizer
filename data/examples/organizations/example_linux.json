@@ -1,0 +1,210 @@
+{
+  "schema_version": "siem-decision-scenario/1.0",
+  "scenario_id": "example_linux",
+  "name": "Лаборатория вычислительных сервисов",
+  "synthetic": true,
+  "assumptions": [
+    "Преобладают серверы Linux и базы данных",
+    "Учебная оценка. Количество задано для сценария, EPS требует измерения.",
+    "Журналы ОС, баз и приложений собирают раздельно. Сервисы CI, хранения артефактов и секретов обслуживают разработчиков.",
+    "Строка Linux описывает системные журналы вычислительных узлов. Сервисы хранения, баз и CI размещены на отдельных экземплярах и передают собственные журналы."
+  ],
+  "organization_size": {
+    "class": "small",
+    "employees": 52,
+    "sites": 1
+  },
+  "deployment": {
+    "sites": 1,
+    "high_availability": false
+  },
+  "capacity": {},
+  "source_defaults": {
+    "requirement": "required",
+    "eps_status": "unknown",
+    "eps_basis": "Измерения отсутствуют."
+  },
+  "selection_constraints": {},
+  "event_sources": [
+    {
+      "raw_name": "Linux",
+      "manufacturer_model": "Linux",
+      "kind": "server",
+      "source_type": "Серверная ОС",
+      "asset_class": "server",
+      "quantity": 46,
+      "version": null
+    },
+    {
+      "raw_name": "PostgreSQL",
+      "manufacturer_model": "PostgreSQL",
+      "kind": "database",
+      "source_type": "СУБД",
+      "asset_class": "server",
+      "quantity": 4,
+      "version": "16"
+    },
+    {
+      "raw_name": "Nginx",
+      "manufacturer_model": "Nginx",
+      "kind": "web",
+      "source_type": "Веб-сервер",
+      "asset_class": "server",
+      "quantity": 8,
+      "version": null
+    },
+    {
+      "raw_name": "OpenVPN",
+      "manufacturer_model": "OpenVPN",
+      "kind": "vpn",
+      "source_type": "VPN",
+      "asset_class": "network",
+      "quantity": 2,
+      "version": "2.6"
+    },
+    {
+      "raw_name": "Proxmox VE",
+      "manufacturer_model": "Proxmox VE",
+      "kind": "hypervisor",
+      "source_type": "Гипервизор",
+      "asset_class": "server",
+      "quantity": 4,
+      "version": null
+    },
+    {
+      "raw_name": "BIND",
+      "manufacturer_model": "BIND",
+      "kind": "dns",
+      "source_type": "DNS-сервер",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null
+    },
+    {
+      "raw_name": "Kea DHCP",
+      "manufacturer_model": "Kea DHCP",
+      "kind": "dhcp",
+      "source_type": "DHCP-сервер",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "FreeIPA",
+      "manufacturer_model": "FreeIPA",
+      "kind": "directory",
+      "source_type": "Служба каталогов / контроллер домена",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": "4.11"
+    },
+    {
+      "raw_name": "GitLab",
+      "manufacturer_model": "GitLab",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Jenkins",
+      "manufacturer_model": "Jenkins",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "HashiCorp Vault",
+      "manufacturer_model": "HashiCorp Vault",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Kubernetes",
+      "manufacturer_model": "Kubernetes",
+      "kind": "orchestrator",
+      "source_type": "Оркестратор контейнеров",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": "1.29"
+    },
+    {
+      "raw_name": "Bacula",
+      "manufacturer_model": "Bacula",
+      "kind": "backup",
+      "source_type": "Резервное копирование",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "MinIO",
+      "manufacturer_model": "MinIO",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "HAProxy",
+      "manufacturer_model": "HAProxy",
+      "kind": "load_balancer",
+      "source_type": "Балансировщик",
+      "asset_class": "network",
+      "quantity": 2,
+      "version": null
+    },
+    {
+      "raw_name": "Suricata",
+      "manufacturer_model": "Suricata",
+      "kind": "intrusion_detection",
+      "source_type": "Система обнаружения вторжений (IDS / СОВ)",
+      "asset_class": "network",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Eltex MES",
+      "manufacturer_model": "Eltex MES",
+      "kind": "switch",
+      "source_type": "Коммутатор",
+      "asset_class": "network",
+      "quantity": 4,
+      "version": null
+    },
+    {
+      "raw_name": "Postfix",
+      "manufacturer_model": "Postfix",
+      "kind": "mail",
+      "source_type": "Почтовый сервер",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Zabbix",
+      "manufacturer_model": "Zabbix",
+      "kind": "monitoring",
+      "source_type": "Мониторинг",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Grafana",
+      "manufacturer_model": "Grafana",
+      "kind": "monitoring",
+      "source_type": "Мониторинг",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    }
+  ]
+}

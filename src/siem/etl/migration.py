@@ -21,6 +21,7 @@ from .claims import conflicting_claim_diagnostics, normalize_claims, unknown_ver
 from .hardware_contract import (REQUIREMENT_SCOPE_FIELDS, legacy_profile_to_typed,
                                 legacy_requirement_to_typed)
 from .adapters import ExtractionResult, replay_facts_from_snapshots
+from .published_metrics import METRICS
 from .snapshots import validate_manifest_source_keys
 
 
@@ -156,6 +157,34 @@ def build_migration_bundle(raw_manifest: dict, manifest_path: Path,
         for source in vendor.get('source_results',[]):
             if source.get('content_sha256'): source_by_sha[source['content_sha256']]=source
     documents={}; evidence={}; claims=[];routes=[];resolutions=[];diagnostics=[]
+    by_id = {p['id']: p for p in products}
+    metric_groups = {}
+    for fact in replayed['facts']:
+        if fact.get('field') == 'published_quantity':
+            metric_groups.setdefault((fact['siem_id'], fact['metric_key']), []).append(fact)
+    for (vendor_id, key), observations in sorted(metric_groups.items()):
+        refs = set()
+        for observation in observations:
+            document = _document(source_by_sha[observation['source_sha256']], restricted_shas,
+                                 include_snapshot_paths)
+            documents[document['document_id']] = document
+            ref = _evidence({'evidence': [{'excerpt': observation['evidence_excerpt'],
+                                          'extraction_method': 'published_quantity'}]}, document['document_id'])
+            evidence[ref['evidence_id']] = ref
+            refs.add(ref['evidence_id'])
+        amounts = {o['value'] for o in observations}
+        value = next(iter(amounts)) if len(amounts) == 1 else None
+        bounds = {o['metric_qualifier'] for o in observations}
+        if value is not None and bounds != {'exact'}:
+            value = {'kind': 'interval', 'lower': value if 'lower' in bounds else None,
+                     'upper': value if 'upper' in bounds else None,
+                     'bounds': {'lower_inclusive': None, 'upper_inclusive': None}}
+        unit = METRICS[key][1]
+        by_id['product:siem-'+vendor_id]['extensions'].append({
+            'key': key, 'type': 'quantity', 'unit': unit, 'evidence_refs': sorted(refs),
+            'value': {'value': value, 'unit': unit, 'basis': 'unspecified',
+                      'raw': ' · '.join(sorted({o['evidence_excerpt'] for o in observations}))},
+        })
     parent_refs: dict[str, set[str]] = {}
     for relation in dictionary.relations:
         if relation['relation'] == 'member_of':
@@ -326,7 +355,9 @@ def build_migration_bundle(raw_manifest: dict, manifest_path: Path,
         'dependency_lock_digest':'sha256:'+'0'*64},
       'extension_registry':{'version':'1.0','entries':[
           {'key':key,'type':'string','unit':None,'allowed_values':[]}
-          for key in REQUIREMENT_SCOPE_FIELDS.values()]},
+          for key in REQUIREMENT_SCOPE_FIELDS.values()] + [
+          {'key':key,'type':'quantity','unit':unit,'allowed_values':[]}
+          for key, (_, unit) in METRICS.items()]},
       'vendors':sorted(vendors,key=lambda x:x['id']),'products':sorted(products,key=lambda x:x['id']),
       'aliases':[],'relations':[],'documents':[documents[x] for x in sorted(documents)],
       'evidence':[evidence[x] for x in sorted(evidence)],

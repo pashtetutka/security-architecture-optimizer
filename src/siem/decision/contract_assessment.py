@@ -3,12 +3,54 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any, Mapping
 
-from siem.domain.identity import IdentityDictionary, resolve_name
+from siem.domain.identity import IdentityDictionary, SourceRequest, resolve_name, resolve_source_request
 from siem.domain.versions import compare_versions
 
 POLICY_VERSION='preview-coverage/1.0'
-MODEL_POLICY_VERSION='preview-coverage/1.1-candidate'
+PREVIOUS_MODEL_POLICY_VERSION='preview-coverage/1.1-candidate'
+MODEL_POLICY_VERSION='preview-coverage/1.2'
 
+# A general OS request can be satisfied by evidence for one of its native
+# event channels. Specific channel requests still require channel evidence.
+COLLECTION_CHANNELS = {
+    'product:microsoft-windows': (
+        'product:catalog-1073',  # Windows Security
+        'product:catalog-1074',  # Windows Sysmon
+        'product:catalog-0980',  # Sysmon
+        'product:catalog-1075',  # Windows System
+    ),
+}
+# Reviewed pairs across vendor catalogs. Keep the original claim identity and
+# evidence intact while evaluating the same product under either spelling.
+EQUIVALENT_SOURCE_NAMES = (
+    ('Sysmon', 'Windows Sysmon'),
+    ('Brocade Fabric OS', 'Brocade Fabricos'),
+    ('Check Point GAiA OS', 'Checkpoint Gaiaos'),
+    ('Check Point NGFW', 'Checkpoint NGFW'),
+    ('Deep Instinct', 'DeepInstinct'),
+    ('InfoWatch Traffic Monitor', 'Infowatch TrafficMonitor'),
+    ('NLnet Labs Unbound', 'Nlnetlabs (Unbound)'),
+    ('Paloalto (Pan OS)', 'PaloAlto (panOS)'),
+    ('VMware Carbon Black EDR', 'VMwareCarbon Black EDR'),
+)
+RELATED_SOURCE_NAMES = {
+    'Linux': ('Linux event logs', 'Linux Auditd', 'Auditd', 'Linux Auth', 'Linux kernel', 'Linux system'),
+    'PostgreSQL': ('PostgreSQL Postmaster', 'PostgreSQL Psql'),
+}
+
+
+def _collection_links(dictionary):
+    equivalents = {}
+    for pair in EQUIVALENT_SOURCE_NAMES:
+        refs = tuple(dict.fromkeys(resolve_name(name, None, dictionary).entity_ref for name in pair))
+        if None not in refs:
+            equivalents.update({ref: refs for ref in refs})
+    channels = dict(COLLECTION_CHANNELS)
+    for product, names in RELATED_SOURCE_NAMES.items():
+        ref = resolve_name(product, None, dictionary).entity_ref
+        if ref:
+            channels[ref] = tuple(r for name in names if (r := resolve_name(name, None, dictionary).entity_ref))
+    return equivalents, channels
 
 def _requested_version(value: str | None):
     if value is None:return None
@@ -19,7 +61,7 @@ def _requested_version(value: str | None):
 def project_legacy_coverage(scenario: Mapping[str,Any],bundle: Mapping[str,Any],
                             dictionary: IdentityDictionary,
                             policy_version: str=POLICY_VERSION) -> dict[str,Any]:
-    if policy_version not in (POLICY_VERSION, MODEL_POLICY_VERSION):
+    if policy_version not in (POLICY_VERSION, PREVIOUS_MODEL_POLICY_VERSION, MODEL_POLICY_VERSION):
         raise ValueError('unsupported coverage policy')
     if bundle['manifest']['dictionary_version'] != dictionary.version:
         raise ValueError('bundle and questionnaire dictionary versions differ')
@@ -50,27 +92,51 @@ def project_legacy_coverage(scenario: Mapping[str,Any],bundle: Mapping[str,Any],
     for relation in dictionary.relations:
         if relation['relation'] == 'member_of':
             parents[relation['from_ref']].append(relation)
+    equivalents, channels = _collection_links(dictionary) if policy_version == MODEL_POLICY_VERSION else ({}, {})
+    inventories=[]
+    for source in scenario['event_sources']:
+        entries=source.get('products') or [{'name':source['raw_name'],'version':source.get('version')}]
+        prepared=[]
+        for item in entries:
+            if policy_version == MODEL_POLICY_VERSION:
+                request=resolve_source_request(item['name'],item.get('version'),dictionary)
+            else:
+                request=SourceRequest(resolve_name(item['name'],None,dictionary),item.get('version'))
+            prepared.append(({**item,'version':request.version},request))
+        inventories.append((source,prepared))
     vendors=[]
     for siem in siems:
         matches=[]
-        for source in scenario['event_sources']:
-            requested=source.get('products') or [{'name':source['raw_name'],'version':source.get('version')}]
+        for source, prepared in inventories:
+            requested=[item for item,_ in prepared]
             components=[]
             relation_candidates=[]
             related_claim_refs=set()
             model_resolution=resolve_name(source['manufacturer_model'],None,dictionary)
             if not model_resolution.entity_ref and '/' in source['manufacturer_model']:
                 model_resolution=resolve_name(source['manufacturer_model'].replace('/', ' '),None,dictionary)
-            for item in requested:
-                resolution=resolve_name(item['name'],None,dictionary)
+            for item, request in prepared:
+                resolution=request.identity
                 found=claims.get((siem['id'],resolution.entity_ref),[]) if resolution.entity_ref else []
-                if (not found and policy_version == MODEL_POLICY_VERSION
+                if request.release_ref:
+                    release_claims=claims.get((siem['id'],request.release_ref),[])
+                    found=[*found,*release_claims]
+                if resolution.entity_ref in equivalents:
+                    found = [claim for ref in equivalents[resolution.entity_ref] for claim in claims.get((siem['id'], ref), ())]
+                if not found and policy_version == MODEL_POLICY_VERSION:
+                    found = [
+                        claim for channel in channels.get(resolution.entity_ref, ())
+                        for claim in claims.get((siem['id'], channel), ())
+                        if claim['capability'] in ('collect', 'normalize')
+                    ]
+                    related_claim_refs.update(claim['claim_id'] for claim in found)
+                if (not found and policy_version != POLICY_VERSION
                         and len(requested) == 1 and any(
                             relation['to_ref'] == resolution.entity_ref
                             for relation in parents.get(model_resolution.entity_ref, ()))):
                     found=claims.get((siem['id'],model_resolution.entity_ref),[])
                     related_claim_refs.update(claim['claim_id'] for claim in found)
-                if not found and policy_version == MODEL_POLICY_VERSION:
+                if not found and policy_version != POLICY_VERSION:
                     found=[
                         claim
                         for relation in parents.get(resolution.entity_ref, ())
@@ -128,7 +194,7 @@ def project_legacy_coverage(scenario: Mapping[str,Any],bundle: Mapping[str,Any],
             row_diagnostics = [conflicts[ref] for ref in dict.fromkeys(
                 claim['claim_id'] for claim in selected) if ref in conflicts]
             matches.append({'source':source['raw_name'],'source_type':source['source_type'],
-                'manufacturer_model':source['manufacturer_model'],'requested_version':source.get('version'),
+                'manufacturer_model':source['manufacturer_model'],'requested_version':requested[0].get('version') if len(requested)==1 else source.get('version'),
                 'products':requested,'products_match':source.get('products_match','all'),
                 'requirement':source['requirement'],'status':status,
                 'counted_for_coverage':status in ('published','partial','relation_match'),'partial_support':partial,

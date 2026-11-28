@@ -10,6 +10,9 @@ from datetime import datetime, timezone
 from markdownify import markdownify
 
 URL = "https://rusiem.com/ru/products/parsers"
+# Catalog shorthand confirmed by the project owner. Preserve the original
+# label in raw_fragment and leave the source version and event scope unknown.
+STANDALONE_PRODUCT_LABELS = {'cyberprotect': 'Cyberprotect Cyber Backup'}
 START = "Список поддерживаемых источников"
 END = "Список поддерживаемых транспортов"
 CHILD = re.compile(r"^\s*(?:⇒\s*)+[-˗—]?\s*(.*?)\s*$")
@@ -57,6 +60,7 @@ def parse_html(html: str, collected_at: str | None = None) -> dict:
                 families += 1
                 records.append({
                     'siem_id': 'rusiem', 'family': family, 'variant': None,
+                    'standalone_product': STANDALONE_PRODUCT_LABELS.get(family.casefold(), family),
                     'capability': 'source_listed', 'claim_status': 'vendor_listed',
                     'source_url': URL, 'raw_fragment': family,
                     'collected_at': observed_at,

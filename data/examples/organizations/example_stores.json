@@ -1,0 +1,215 @@
+{
+  "schema_version": "siem-decision-scenario/1.0",
+  "scenario_id": "example_stores",
+  "name": "Сеть магазинов у дома",
+  "synthetic": true,
+  "assumptions": [
+    "Кассы на площадках, учёт и резервные копии в центре",
+    "Учебная оценка. Количество задано для сценария, EPS требует измерения.",
+    "Кассы сгруппированы по одной кассовой системе. В магазинах установлены сетевые устройства, а складской учёт, СКУД офиса и резервное копирование работают в центре."
+  ],
+  "organization_size": {
+    "class": "medium",
+    "employees": 320,
+    "sites": 18
+  },
+  "deployment": {
+    "sites": 18,
+    "high_availability": false
+  },
+  "capacity": {},
+  "source_defaults": {
+    "requirement": "required",
+    "eps_status": "unknown",
+    "eps_basis": "Измерения отсутствуют."
+  },
+  "selection_constraints": {},
+  "event_sources": [
+    {
+      "raw_name": "POS-Терминал Учебный",
+      "manufacturer_model": "POS-Терминал Учебный",
+      "kind": "pos",
+      "source_type": "Касса",
+      "asset_class": "host",
+      "quantity": 54,
+      "version": null
+    },
+    {
+      "raw_name": "1С Бухгалтерия",
+      "manufacturer_model": "1С Бухгалтерия",
+      "kind": "business_application",
+      "source_type": "Прикладная система",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": "8.3"
+    },
+    {
+      "raw_name": "MikroTik RouterOS",
+      "manufacturer_model": "MikroTik RouterOS",
+      "kind": "firewall",
+      "source_type": "Межсетевой экран",
+      "asset_class": "network",
+      "quantity": 18,
+      "version": null
+    },
+    {
+      "raw_name": "Windows event logs",
+      "manufacturer_model": "Windows event logs",
+      "kind": "workstation",
+      "source_type": "Рабочая станция",
+      "asset_class": "host",
+      "quantity": 51,
+      "version": "10"
+    },
+    {
+      "raw_name": "PostgreSQL",
+      "manufacturer_model": "PostgreSQL",
+      "kind": "database",
+      "source_type": "СУБД",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": "16"
+    },
+    {
+      "raw_name": "Кибербекап",
+      "manufacturer_model": "Кибербекап",
+      "kind": "backup",
+      "source_type": "Резервное копирование",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Eltex MES",
+      "manufacturer_model": "Eltex MES",
+      "kind": "switch",
+      "source_type": "Коммутатор",
+      "asset_class": "network",
+      "quantity": 18,
+      "version": null
+    },
+    {
+      "raw_name": "UniFi Network Application",
+      "manufacturer_model": "UniFi Network Application",
+      "kind": "wifi_controller",
+      "source_type": "Контроллер Wi-Fi",
+      "asset_class": "network",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "OpenVPN",
+      "manufacturer_model": "OpenVPN",
+      "kind": "vpn",
+      "source_type": "VPN",
+      "asset_class": "network",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Active Directory Domain Services (AD DS)",
+      "manufacturer_model": "Active Directory Domain Services (AD DS)",
+      "kind": "directory",
+      "source_type": "Служба каталогов / контроллер домена",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null,
+      "asset_group_id": "domain-controllers",
+      "log_stream": "directory"
+    },
+    {
+      "raw_name": "Microsoft DNS Server",
+      "manufacturer_model": "Microsoft DNS Server",
+      "kind": "dns",
+      "source_type": "DNS-сервер",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null,
+      "asset_group_id": "domain-controllers",
+      "log_stream": "dns"
+    },
+    {
+      "raw_name": "Microsoft DHCP Server",
+      "manufacturer_model": "Microsoft DHCP Server",
+      "kind": "dhcp",
+      "source_type": "DHCP-сервер",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": null,
+      "asset_group_id": "domain-controllers",
+      "log_stream": "dhcp"
+    },
+    {
+      "raw_name": "VMware ESXi",
+      "manufacturer_model": "VMware ESXi",
+      "kind": "hypervisor",
+      "source_type": "Гипервизор",
+      "asset_class": "server",
+      "quantity": 2,
+      "version": "7.0"
+    },
+    {
+      "raw_name": "QNAP NAS",
+      "manufacturer_model": "QNAP NAS",
+      "kind": "file_server",
+      "source_type": "Файловый сервер / NAS",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "1С:Управление торговлей",
+      "manufacturer_model": "1С:Управление торговлей",
+      "kind": "business_application",
+      "source_type": "Бизнес-приложение",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Kaspersky Security Center",
+      "manufacturer_model": "Kaspersky Security Center",
+      "kind": "endpoint_security",
+      "source_type": "Антивирус / EDR",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Microsoft Exchange",
+      "manufacturer_model": "Microsoft Exchange",
+      "kind": "mail",
+      "source_type": "Почтовый сервер",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": "2016"
+    },
+    {
+      "raw_name": "RusGuard",
+      "manufacturer_model": "RusGuard",
+      "kind": "physical_security",
+      "source_type": "Контроль доступа (СКУД)",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "Zabbix",
+      "manufacturer_model": "Zabbix",
+      "kind": "monitoring",
+      "source_type": "Мониторинг",
+      "asset_class": "service",
+      "quantity": 1,
+      "version": null
+    },
+    {
+      "raw_name": "FreeRADIUS",
+      "manufacturer_model": "FreeRADIUS",
+      "kind": "directory",
+      "source_type": "Служба каталогов / контроллер домена",
+      "asset_class": "server",
+      "quantity": 1,
+      "version": null
+    }
+  ]
+}

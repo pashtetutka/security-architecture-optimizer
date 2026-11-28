@@ -80,6 +80,19 @@ def parse_searchinform_overview(html: str, meta: dict) -> list[dict]:
     return rows
 
 
+def parse_usergate_userid(html: str, meta: dict) -> list[dict]:
+    for paragraph in BeautifulSoup(html, 'html.parser').select('p'):
+        statement = clean(paragraph.get_text(' ', strip=True))
+        if re.search(r'журналы Microsoft Active Directory\s*\(посредством протокола WMI\)',
+                     statement, re.I):
+            row = _source(meta, 'Microsoft Active Directory Domain Services', statement,
+                          'usergate_userid_guide', 'WMI', source_vendor='Microsoft')
+            row['support_scope'] = 'partial'
+            row['support_limitations'] = ['Authentication events used by the UserID agent']
+            return [row]
+    raise ValueError('usergate_userid_ad_collection_not_found')
+
+
 def parse_usergate_architecture(html: str, meta: dict) -> list[dict]:
     soup = BeautifulSoup(html, 'html.parser')
     for p in soup.select('p'):

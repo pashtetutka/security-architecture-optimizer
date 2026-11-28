@@ -10,7 +10,7 @@ REQUIRED_TOP_LEVEL = {'schema_version', 'scenario_id', 'name', 'synthetic',
                       'assumptions', 'event_sources', 'deployment', 'capacity',
                       'selection_constraints', 'organization_size', 'source_defaults'}
 REQUIRED_SOURCE_FIELDS = {'raw_name', 'kind', 'asset_class', 'quantity',
-                          'criticality', 'requirement', 'eps_status',
+                          'requirement', 'eps_status',
                           'eps_basis', 'source_type', 'manufacturer_model', 'version'}
 ASSET_CLASSES = {'host', 'server', 'network', 'service', 'industrial'}
 REQUIREMENTS = {'required', 'desired', 'unknown'}
@@ -38,22 +38,18 @@ def validate_scenario(scenario: dict) -> None:
     if not isinstance(scenario['scenario_id'], str) or not scenario['scenario_id']:
         raise ValueError('scenario_id: ожидается непустая строка')
     size = scenario['organization_size']
-    if not isinstance(size, dict) or size.get('class') not in ('small', 'medium', 'unknown'):
-        raise ValueError('organization_size.class: ожидается small, medium или unknown')
+    if not isinstance(size, dict) or size.get('class') not in ('small', 'medium', 'large', 'unknown'):
+        raise ValueError('organization_size.class: ожидается small, medium, large или unknown')
     for field in ('employees', 'sites'):
         value = size.get(field)
         if value is None:
             continue
         if type(value) is not int or value < 1:
             raise ValueError(f'organization_size.{field}: ожидается положительное целое')
-    if size['employees'] is not None and size['employees'] > 500:
-        raise ValueError('organization_size.employees: сценарий выходит за пределы small/medium')
     if not isinstance(scenario['assumptions'], list) or not scenario['assumptions']:
         raise ValueError('assumptions: требуется хотя бы одно допущение')
     if not isinstance(scenario['event_sources'], list) or not scenario['event_sources']:
         raise ValueError('event_sources: требуется хотя бы один источник')
-    if len(scenario['event_sources']) < 15:
-        raise ValueError('event_sources: опросный лист должен содержать не менее 15 строк')
     for index, source in enumerate(scenario['event_sources']):
         if not isinstance(source, dict):
             raise ValueError(f'event_sources[{index}]: ожидается объект')
@@ -103,7 +99,7 @@ def validate_scenario(scenario: dict) -> None:
                 raise ValueError(f'event_sources[{index}]: при неизвестном количестве EPS также неизвестен')
         elif type(source['quantity']) is not int or source['quantity'] < 1:
             raise ValueError(f'event_sources[{index}].quantity: ожидается положительное целое')
-        criticality = source['criticality']
+        criticality = source.get('criticality')
         if criticality is None:
             pass
         elif isinstance(criticality, bool) or not isinstance(criticality, int) or not 1 <= criticality <= 5:
@@ -123,10 +119,21 @@ def validate_scenario(scenario: dict) -> None:
                 raise ValueError(f'event_sources[{index}]: peak EPS не может быть ниже average EPS')
     if not isinstance(scenario['deployment'], dict) or not isinstance(scenario['capacity'], dict):
         raise ValueError('deployment и capacity должны быть объектами')
+    topology = scenario['deployment'].get('distributed_installation')
+    if topology is not None and type(topology) != bool:
+        raise ValueError('Для размещения компонентов SIEM укажите один из вариантов: в одном месте, в нескольких местах или неизвестно.')
 
 
 def load_scenario(path: str | Path) -> dict:
-    scenario = json.loads(Path(path).read_text(encoding='utf-8'))
+    return parse_scenario(Path(path).read_bytes())
+
+
+def parse_scenario(data: bytes) -> dict:
+    scenario = json.loads(data.decode('utf-8-sig'))
+    if not isinstance(scenario, dict) or not isinstance(scenario.get('event_sources'), list):
+        raise ValueError('Ожидается опросник с массивом event_sources')
+    if any(not isinstance(source, dict) for source in scenario['event_sources']):
+        raise ValueError('Каждый источник должен быть объектом')
     defaults = scenario.get('source_defaults')
     if not isinstance(defaults, dict):
         raise ValueError('source_defaults: ожидается объект с общими допущениями')

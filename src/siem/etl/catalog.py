@@ -15,11 +15,12 @@ from .vendors.alertix import (parse_alertix_all_in_one, parse_alertix_faq,
 from .vendors.komrad import (parse_komrad_requirements, parse_komrad_catalog,
                              parse_komrad_windows_source, parse_komrad_cyberbackup_scope)
 from .vendors.published_claims import (parse_searchinform_overview, parse_usergate_architecture,
+                                       parse_usergate_userid,
                                        parse_solar_architecture, parse_savrus_product,
                                        parse_security_capsule_pdf, parse_savrus_news)
 from .vendors.ankey import parse_ankey_low_load
 from .vendors.kuma import parse_kuma_requirements
-from .vendors.ankey_release import parse_ankey_release_pdf
+from .vendors.ankey_release import parse_ankey_connector_catalog, parse_ankey_release_pdf
 from .vendors.deployment_context import parse_rvision_deployment, parse_komrad_architecture
 from .vendors.maxpatrol import parse_maxpatrol_partial_api, parse_maxpatrol_partial_sources, parse_maxpatrol_supported_api
 from .vendors.solar import parse_solar_whitepaper
@@ -53,8 +54,10 @@ PUBLISHED_ADAPTERS = {
     ('p05', 'source_product'): ('html_source', parse_security_capsule_product),
     ('p07', 'product'): ('html_requirement', parse_savrus_product),
     ('p09', 'architecture'): ('html_source', parse_usergate_architecture),
+    ('p09', 'userid'): ('html_source', parse_usergate_userid),
     ('p10', 'product_docs'): ('html_profile', parse_ankey_low_load),
     ('p10', 'release_sources'): ('pdf_source', parse_ankey_release_pdf),
+    ('p10', 'connector_catalog'): ('pdf_source', parse_ankey_connector_catalog),
     ('p11', 'architecture'): ('html_source', parse_solar_architecture),
     ('p11', 'source_whitepaper'): ('pdf_source', parse_solar_whitepaper),
 }

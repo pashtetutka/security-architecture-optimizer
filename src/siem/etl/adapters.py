@@ -13,6 +13,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from .extractors import extract_content
+from .published_metrics import metric_facts
 from .snapshots import validate_manifest_source_keys, load_snapshot
 
 
@@ -242,7 +243,7 @@ def replay_facts_from_snapshots(raw: Mapping[str, Any], manifest_path: Path,
                 raise ValueError(f'{context.document_id}: {detail}')
             if result.integrations is not None and published_results is not None:
                 published_results[key] = result
-            for record in result.records:
+            for record in (*result.records, *metric_facts(vendor['id'], document['source_id'], definition['mode'], content)):
                 item=dict(record);excerpt=item.get('evidence_excerpt','')
                 item.update({'siem_id':vendor['id'],'siem_name':vendor['name'],
                     'source_id':document['source_id'],'source_url':document.get('resolved_url') or document['url'],

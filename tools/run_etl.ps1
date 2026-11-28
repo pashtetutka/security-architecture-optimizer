@@ -3,6 +3,7 @@ param(
     [string]$OutputDir,
     [int]$Timeout = 35,
     [int]$Retries = 2,
+    [string[]]$HostCA = @(),
     [switch]$ExcludeRestrictedDocuments
 )
 
@@ -26,6 +27,9 @@ $crawlArgs = @(
 )
 if ($ExcludeRestrictedDocuments) {
     $crawlArgs += '--exclude-restricted-documents'
+}
+foreach ($entry in $HostCA) {
+    $crawlArgs += @('--host-ca', $entry)
 }
 
 & $Python @crawlArgs
