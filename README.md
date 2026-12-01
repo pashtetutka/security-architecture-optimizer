@@ -1,17 +1,26 @@
 # Security Architecture Optimizer
 
-Подбор SIEM по инфраструктуре, бюджету и требованиям организации.
+Подбор SIEM по источникам событий, требованиям и бюджету организации.
 
-[Демо по приглашению](https://siem-mvp-demo-gheku38e6fanynqwflpew3.streamlit.app/) · [Руководство пользователя](docs/decision_support.md) · [Архитектура](docs/architecture.md)
+[![SIEM ETL](https://github.com/pashtetutka/security-architecture-optimizer/actions/workflows/all-vendor-etl.yml/badge.svg?branch=main)](https://github.com/pashtetutka/security-architecture-optimizer/actions/workflows/all-vendor-etl.yml)
+[![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)](#запуск-на-windows)
+[![Лицензия MIT](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
-Приложение отвечает на практический вопрос: какая SIEM подойдёт для данного
-набора источников событий и что нужно проверить перед выбором? Например, можно
-открыть анкету региональной сети магазинов, изменить бюджет и посмотреть,
-как изменились состав кандидатов и их места.
+[![Открыть приложение в Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://siem-mvp-demo-gheku38e6fanynqwflpew3.streamlit.app/)
 
-Документы вендоров проходят через ETL. Из них собирается каталог источников,
-способов подключения и системных требований. Для каждого зачтённого источника
-можно открыть основание. Рейтинг объединяет взвешенную сумму, TOPSIS и VIKOR.
+Доступ к онлайн-демо по приглашению.
+
+
+[![Опросник вымышленной сети магазинов в приложении](docs/assets/siem-demo.png)](docs/decision_support.md)
+
+Откройте пример **«Региональная сеть магазинов»**, измените бюджет или минимальное
+покрытие источников и посмотрите, как изменился список кандидатов. В справочнике
+можно проверить, на какой документ вендора опирается зачёт конкретного источника.
+
+| Сбор данных | Сопоставление | Рейтинг |
+| --- | --- | --- |
+| Документация вендоров → каталог SIEM | Опросник → покрытие источников и требования | Взвешенная сумма, TOPSIS и VIKOR |
+
 
 ## Запуск на Windows
 
